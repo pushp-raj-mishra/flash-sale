@@ -1,0 +1,24 @@
+{
+  "name": "flash-sale",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pushp-raj-mishra/flash-sale.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/pushp-raj-mishra/flash-sale/issues"
+  },
+  "homepage": "https://github.com/pushp-raj-mishra/flash-sale#readme",
+  "dependencies": {
+    "fastify": "^5.8.5"
+  }
+}
