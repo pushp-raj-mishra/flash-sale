@@ -7,6 +7,8 @@ const pool = new Pool({
   database: "flash_sale",
   password: "",
   port: 5432,
+  max: 20,
+  idleTimeoutMillis: 30000,
 });
 
 export default pool;
