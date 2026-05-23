@@ -20,6 +20,7 @@
   "homepage": "https://github.com/pushp-raj-mishra/flash-sale#readme",
   "dependencies": {
     "fastify": "^5.8.5",
-    "pg": "^8.20.0"
+    "pg": "^8.20.0",
+    "redis": "^5.12.1"
   }
 }
