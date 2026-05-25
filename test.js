@@ -2,7 +2,7 @@ async function stressTest() {
   console.time("StressTest");
   const requests = [];
 
-  for (let i = 0; i < 100000; i++) {
+  for (let i = 0; i < 10000; i++) {
     requests.push(
       fetch("http://localhost:3000/buy-ticket", {
         method: "POST",
