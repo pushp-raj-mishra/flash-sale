@@ -7,7 +7,11 @@ const app = Fastify();
 const redisClient = await rd_client.connect();
 
 app.post("/buy-ticket", async (request, reply) => {
-  const current_count = await redisClient.decr("available_tickets");
+  const userId = request.body.userId;
+  const eventId = request.body.eventId;
+  const current_count = await redisClient.decr(
+    `event:${eventId}:available_tickets`,
+  );
   if (current_count < 0) {
     return {
       success: false,
@@ -15,12 +19,33 @@ app.post("/buy-ticket", async (request, reply) => {
     };
   }
   await ticketQueue.add("process-order", {
-    userId: request.body.userId,
+    userId: userId,
+    eventId: eventId,
   });
   return {
     success: true,
     message: "You are in the queue. Order Processing",
   };
+});
+
+app.post("/pay", async (request, reply) => {
+  const orderId = request.body.orderId;
+  const dbClient = await pool.connect();
+  try {
+    await dbClient.query("BEGIN");
+    await dbClient.query(
+      `UPDATE orders
+      SET status = 'paid'
+      WHERE id = $1`,
+      [orderId],
+    );
+    await dbClient.query("COMMIT");
+  } catch (error) {
+    console.log(error.message);
+    await dbClient.query("ROLLBACK");
+  } finally {
+    dbClient.release();
+  }
 });
 
 try {
