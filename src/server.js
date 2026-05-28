@@ -50,6 +50,20 @@ app.post("/buy-ticket", async (request, reply) => {
 
 app.post("/pay", async (request, reply) => {
   const orderId = request.body.orderId;
+  const idempotencyKey = request.headers["idempotency-key"];
+  if (!idempotencyKey) {
+    return {
+      success: false,
+      reason: "Missing idempotency key",
+    };
+  }
+  const isProcessed = await redisClient.get(`idempotency:${idempotencyKey}`);
+  if (isProcessed) {
+    return {
+      success: true,
+      message: "payment already processed(idempotent)",
+    };
+  }
   const dbClient = await pool.connect();
   try {
     await dbClient.query("BEGIN");
@@ -64,6 +78,8 @@ app.post("/pay", async (request, reply) => {
       throw new Error("Your cart expired");
     }
     await dbClient.query("COMMIT");
+    await redisClient.setEx(`idempotency:${idempotencyKey}`, 86400, "done");
+
     return { success: true, message: "payment successful" };
   } catch (error) {
     console.log(error.message);
