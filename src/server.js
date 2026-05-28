@@ -7,6 +7,16 @@ const app = Fastify();
 const redisClient = await rd_client.connect();
 
 app.post("/buy-ticket", async (request, reply) => {
+  const ip = request.ip;
+  const requests = await redisClient.incr(`rate_limit:${ip}`);
+  if (requests === 1) {
+    await redisClient.expire(`rate_limit${ip}`, 10);
+  } else if (requests > 5) {
+    return reply.code(429).send({
+      success: false,
+      reason: "Too many requests",
+    });
+  }
   const userId = request.body.userId;
   const eventId = request.body.eventId;
   const current_count = await redisClient.decr(
