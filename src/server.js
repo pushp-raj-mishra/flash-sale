@@ -18,10 +18,20 @@ app.post("/buy-ticket", async (request, reply) => {
       reason: "Sold Out",
     };
   }
-  await ticketQueue.add("process-order", {
-    userId: userId,
-    eventId: eventId,
-  });
+  await ticketQueue.add(
+    "process-order",
+    {
+      userId: userId,
+      eventId: eventId,
+    },
+    {
+      attempts: 3,
+      backoff: {
+        type: "exponential",
+        delay: 1000,
+      },
+    },
+  );
   return {
     success: true,
     message: "You are in the queue. Order Processing",
@@ -33,16 +43,22 @@ app.post("/pay", async (request, reply) => {
   const dbClient = await pool.connect();
   try {
     await dbClient.query("BEGIN");
-    await dbClient.query(
+    const result = await dbClient.query(
       `UPDATE orders
       SET status = 'paid'
-      WHERE id = $1`,
+      WHERE id = $1 AND status = 'pending'
+      RETURNING id`,
       [orderId],
     );
+    if (result.rows.length === 0) {
+      throw new Error("Your cart expired");
+    }
     await dbClient.query("COMMIT");
+    return { success: true, message: "payment successful" };
   } catch (error) {
     console.log(error.message);
     await dbClient.query("ROLLBACK");
+    return { success: false, reason: error.message };
   } finally {
     dbClient.release();
   }

@@ -51,16 +51,31 @@ const worker = new Worker(
           ticketId: ticket,
           eventId: eventId,
         },
-        { delay: 15000 },
+        {
+          delay: 15000,
+          attempts: 3,
+          backoff: {
+            type: "exponential",
+            delay: 1000,
+          },
+        },
       );
       await client.query(`COMMIT`);
       console.log("ORDER COMPLETED SUCCESSFULLY...");
     } catch (error) {
       console.log(error);
       await client.query(`ROLLBACK`);
+      throw error;
     } finally {
       client.release();
     }
   },
   { connection: { host: "127.0.0.1", port: 6379 } },
 );
+
+worker.on("failed", (job, err) => {
+  console.error(`DLQ Alert JOB: ${job.id} failed`);
+  console.error(
+    `user: ${job.data.userId} lost their spot. Error: ${err.message}`,
+  );
+});
