@@ -1,5 +1,6 @@
 import { Worker } from "bullmq";
-import pool from "./db.js";
+import pool from "./config/db.js";
+import { config } from "./config/env.js";
 import { expirationQueue } from "./queue.js";
 
 const worker = new Worker(
@@ -70,7 +71,7 @@ const worker = new Worker(
       client.release();
     }
   },
-  { connection: { host: "127.0.0.1", port: 6379 } },
+  { connection: { host: config.redis.host, port: config.redis.port } },
 );
 
 worker.on("failed", (job, err) => {

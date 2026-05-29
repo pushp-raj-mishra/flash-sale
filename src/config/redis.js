@@ -1,7 +1,8 @@
 import { createClient } from "redis";
+import { config } from "./env.js";
 
 const rd_client = createClient({
-  url: "redis://localhost:6379",
+  url: config.redisUrl,
 });
 
 rd_client.on("error", (error) => {

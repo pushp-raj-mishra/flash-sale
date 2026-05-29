@@ -1,6 +1,7 @@
 import { Worker } from "bullmq";
-import pool from "./db.js";
-import { rd_client } from "./redis.js";
+import pool from "./config/db.js";
+import { config } from "./config/env.js";
+import { rd_client } from "./config/redis.js";
 
 const redisClient = await rd_client.connect();
 
@@ -43,13 +44,13 @@ const worker = new Worker(
     }
   },
   {
-    connection: { host: "127.0.0.1", port: 6379 },
+    connection: { host: config.redis.host, port: config.redis.port },
   },
 );
 
 worker.on("failed", (job, err) => {
   console.error(`DLQ Alert JOB: ${job.id} failed`);
   console.error(
-    `user: ${job.data.userId} lost their spot. Error: ${err.message}`,
+    `order: ${job.data.orderId} lost their spot. Error: ${err.message}`,
   );
 });

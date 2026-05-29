@@ -1,6 +1,7 @@
 import Fastify from "fastify";
-import pool from "./db.js";
-import { rd_client } from "./redis.js";
+import pool from "./config/db.js";
+import { config } from "./config/env.js";
+import { rd_client } from "./config/redis.js";
 import { ticketQueue } from "./queue.js";
 const app = Fastify();
 
@@ -10,7 +11,7 @@ app.post("/buy-ticket", async (request, reply) => {
   const ip = request.ip;
   const requests = await redisClient.incr(`rate_limit:${ip}`);
   if (requests === 1) {
-    await redisClient.expire(`rate_limit${ip}`, 10);
+    await redisClient.expire(`rate_limit:${ip}`, 10);
   } else if (requests > 5) {
     return reply.code(429).send({
       success: false,
@@ -91,8 +92,8 @@ app.post("/pay", async (request, reply) => {
 });
 
 try {
-  await app.listen({ port: 3000 });
-  console.log("Server running on port 3000");
+  await app.listen({ port: config.port });
+  console.log(`Server running on port: ${config.port}`);
 } catch (err) {
   console.log(err);
   process.exit(1);
