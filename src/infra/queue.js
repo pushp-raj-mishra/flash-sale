@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import { config } from "./config/env.js";
+import { config } from "../config/env.js";
 
 const connection = {
   host: config.redis.host,

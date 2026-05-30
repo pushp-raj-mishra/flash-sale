@@ -1,7 +1,7 @@
 import { Worker } from "bullmq";
-import pool from "./config/db.js";
-import { config } from "./config/env.js";
-import { rd_client } from "./config/redis.js";
+import pool from "../config/db.js";
+import { config } from "../config/env.js";
+import { rd_client } from "../config/redis.js";
 
 const redisClient = await rd_client.connect();
 

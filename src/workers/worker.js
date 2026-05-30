@@ -1,7 +1,8 @@
 import { Worker } from "bullmq";
-import pool from "./config/db.js";
-import { config } from "./config/env.js";
-import { expirationQueue } from "./queue.js";
+import pool from "../config/db.js";
+import { config } from "../config/env.js";
+import { expirationQueue } from "../infra/queue.js";
+import { reserveTicketAndCreateOrder } from "../repositories/ticketRepo.js";
 
 const worker = new Worker(
   "ticket-orders",
@@ -13,43 +14,16 @@ const worker = new Worker(
     const client = await pool.connect();
     try {
       await client.query(`BEGIN`);
-      const result = await client.query(
-        `
-        SELECT id
-        FROM tickets
-        WHERE is_available = true AND event_id = $1
-        LIMIT 1
-        FOR UPDATE
-        SKIP LOCKED`,
-        [eventId],
+      const { orderId, ticketId } = await reserveTicketAndCreateOrder(
+        eventId,
+        userId,
+        client,
       );
-      if (result.rows.length === 0) {
-        throw new Error("No Tickets");
-      }
-      const ticket = result.rows[0].id;
-      await client.query(
-        `
-        UPDATE tickets
-        SET buyer_id = $1,
-        is_available = false
-        WHERE id = $2`,
-        [userId, ticket],
-      );
-      const orderResult = await client.query(
-        `
-        INSERT INTO orders
-        (ticket_id, buyer_id) VALUES
-        ($1, $2)
-        RETURNING id
-        `,
-        [ticket, userId],
-      );
-      const orderId = orderResult.rows[0].id;
       await expirationQueue.add(
         "check-expiration",
         {
           orderId: orderId,
-          ticketId: ticket,
+          ticketId: ticketId,
           eventId: eventId,
         },
         {

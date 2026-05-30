@@ -1,5 +1,3 @@
-DROP TABLE tickets;
-DROP TABLE orders;
 
 CREATE TABLE users(
     id SERIAL PRIMARY KEY,
@@ -26,6 +24,7 @@ CREATE TABLE orders(
     id SERIAL PRIMARY KEY,
     ticket_id INTEGER NOT NULL REFERENCES tickets(id),
     buyer_id INTEGER NOT NULL REFERENCES users(id),
+    status VARCHAR(20) DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
