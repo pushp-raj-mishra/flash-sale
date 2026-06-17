@@ -16,6 +16,7 @@ export async function queueTicketPurchase(ip, userId, eventId, redisClient) {
     `event:${eventId}:available_tickets`,
   );
   if (current_count < 0) {
+    await redisClient.incr(`event:${eventId}:available_tickets`);
     return {
       success: false,
       reason: "Sold Out",

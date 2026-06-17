@@ -12,8 +12,15 @@ export async function processPayment(
       reason: "Missing idempotency key",
     };
   }
-  const isProcessed = await redisClient.get(`idempotency:${idempotencyKey}`);
-  if (isProcessed) {
+  const isProcessed = await redisClient.set(
+    `idempotency:${idempotencyKey}`,
+    "processing",
+    {
+      NX: true,
+      EX: 86400,
+    },
+  );
+  if (!isProcessed) {
     return {
       success: true,
       message: "payment already processed(idempotent)",
@@ -27,12 +34,15 @@ export async function processPayment(
       throw new Error("Your cart expired");
     }
     await dbClient.query("COMMIT");
-    await redisClient.setEx(`idempotency:${idempotencyKey}`, 86400, "done");
+    await redisClient.set(`idempotency:${idempotencyKey}`, "done", {
+      KEEPTTL: true,
+    });
 
     return { success: true, message: "payment successful" };
   } catch (error) {
     console.log(error.message);
     await dbClient.query("ROLLBACK");
+    await redisClient.del(`idempotency:${idempotencyKey}`);
     return { success: false, reason: error.message };
   } finally {
     dbClient.release();
