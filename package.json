@@ -19,6 +19,9 @@
   },
   "homepage": "https://github.com/pushp-raj-mishra/flash-sale#readme",
   "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/jwt": "^10.1.0",
+    "bcrypt": "^6.0.0",
     "bullmq": "^5.77.1",
     "dotenv": "^17.4.2",
     "fastify": "^5.8.5",

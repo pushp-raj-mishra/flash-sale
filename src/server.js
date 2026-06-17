@@ -4,8 +4,16 @@ import { config } from "./config/env.js";
 import { rd_client } from "./config/redis.js";
 import { processPayment } from "./services/paymentService.js";
 import { queueTicketPurchase } from "./services/ticketService.js";
+import jwt from "@fastify/jwt";
+import cookie from "@fastify/cookie";
+import dotenv from "dotenv";
+dotenv.config();
 
 const app = Fastify();
+await app.register(cookie);
+await app.register(jwt, {
+  secret: process.env.JWT_SECRET,
+});
 
 const redisClient = await rd_client.connect();
 
