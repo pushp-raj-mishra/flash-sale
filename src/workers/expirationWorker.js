@@ -13,23 +13,23 @@ const worker = new Worker(
     try {
       await dbClient.query("BEGIN");
       const result = await dbClient.query(
-        `SELECT status
+        `
+        SELECT status
         FROM orders
-        WHERE id = $1 
-        FOR UPDATE`,
+        WHERE id = $1
+        FOR UPDATE
+        `,
         [orderId],
       );
-      if (result.rows[0].status != "paid") {
+      if (result.rows.length > 0 && result.rows[0].status !== "paid") {
         console.log(`rolling back order: ${orderId}`);
+
         await dbClient.query(
-          `UPDATE orders
-            SET status = 'expired' WHERE id = $1`,
+          `UPDATE orders SET status = 'expired' WHERE id = $1`,
           [orderId],
         );
         await dbClient.query(
-          `UPDATE tickets
-            SET is_available = true, buyer_id = NULL
-            WHERE id = $1`,
+          `UPDATE tickets SET is_available = true, buyer_id = NULL WHERE id=$1`,
           [ticketId],
         );
         await redisClient.incr(`event:${eventId}:available_tickets`);
@@ -37,10 +37,10 @@ const worker = new Worker(
       await dbClient.query("COMMIT");
     } catch (error) {
       await dbClient.query("ROLLBACK");
-      console.log(error.message);
+      console.error("Expiration logic error:", error.message);
       throw error;
     } finally {
-      dbClient.release();
+      await dbClient.release();
     }
   },
   {
@@ -49,8 +49,6 @@ const worker = new Worker(
 );
 
 worker.on("failed", (job, err) => {
-  console.error(`DLQ Alert JOB: ${job.id} failed`);
-  console.error(
-    `order: ${job.data.orderId} lost their spot. Error: ${err.message}`,
-  );
+  console.error(`🚨 [DLQ ALERT] JOB: ${job.id} failed`);
+  console.error(`Order: ${job.data.orderId} was lost. Error: ${err.message}`);
 });

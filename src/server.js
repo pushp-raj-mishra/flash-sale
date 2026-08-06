@@ -7,9 +7,18 @@ import { queueTicketPurchase } from "./services/ticketService.js";
 import jwt from "@fastify/jwt";
 import cookie from "@fastify/cookie";
 import dotenv from "dotenv";
+import {
+  serializerCompiler,
+  validatorCompiler,
+  ZodTypeProvider,
+} from "fastify-type-provider-zod";
+import { buyTicket } from "./schemas/index.js";
+
 dotenv.config();
 
-const app = Fastify();
+const app = Fastify().withTypeProvider();
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
 await app.register(cookie);
 await app.register(jwt, {
   secret: process.env.JWT_SECRET,
@@ -17,7 +26,7 @@ await app.register(jwt, {
 
 const redisClient = await rd_client.connect();
 
-app.post("/buy-ticket", async (request, reply) => {
+app.post("/buy-ticket", { schema: buyTicket }, async (request, reply) => {
   const ip = request.ip;
   const userId = request.body.userId;
   const eventId = request.body.eventId;
