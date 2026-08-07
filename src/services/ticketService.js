@@ -1,6 +1,13 @@
+import { success } from "zod";
 import { ticketQueue } from "../infra/queue.js";
 
-export async function queueTicketPurchase(ip, userId, eventId, redisClient) {
+export async function queueTicketPurchase(
+  ip,
+  userId,
+  eventId,
+  quantity,
+  redisClient,
+) {
   const requests = await redisClient.incr(`rate_limit:${ip}`);
   if (requests === 1) {
     await redisClient.expire(`rate_limit:${ip}`, 10);
@@ -11,7 +18,14 @@ export async function queueTicketPurchase(ip, userId, eventId, redisClient) {
       rateLimited: true,
     };
   }
+  //how will i deal with this now as quantity is involved, i can't use atomic operations
+  //lua script for atomic operation involving subtracting quantity
 
+  if (quantity != 1)
+    return {
+      success: false,
+      reason: "Quantity support not implemented yet",
+    };
   const current_count = await redisClient.decr(
     `event:${eventId}:available_tickets`,
   );

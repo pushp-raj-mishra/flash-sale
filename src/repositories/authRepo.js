@@ -5,7 +5,7 @@ export async function createUser(username, passwordHash) {
     `
         INSERT INTO users
         (username, password_hash, role)
-        VALUES ($1, $2, 'user')
+        VALUES ($1, $2, 'buyer')
         RETURNING *`,
     [username, passwordHash],
   );

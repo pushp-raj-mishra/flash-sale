@@ -9,30 +9,35 @@ export async function reserveTicketAndCreateOrder(eventId, userId, dbClient) {
         SKIP LOCKED`,
     [eventId],
   );
+
   if (result.rows.length === 0) {
     throw new Error("No Tickets");
   }
 
   const ticketId = result.rows[0].id;
 
+  const orderResult = await dbClient.query(
+    `
+        INSERT INTO orders
+        (buyer_id, event_id, quantity)
+        VALUES ($1, $2, 1)
+        RETURNING id
+        `,
+    [userId, eventId],
+  );
+
+  const orderId = orderResult.rows[0].id;
+
   await dbClient.query(
     `
         UPDATE tickets
         SET buyer_id = $1,
-        is_available = false
-        WHERE id = $2`,
-    [userId, ticketId],
-  );
-  const orderResult = await dbClient.query(
-    `
-        INSERT INTO orders
-        (ticket_id, buyer_id) VALUES
-        ($1, $2)
-        RETURNING id
+            is_available = false,
+            order_id = $2
+        WHERE id = $3
         `,
-    [ticketId, userId],
+    [userId, orderId, ticketId],
   );
-  const orderId = orderResult.rows[0].id;
 
   return { orderId, ticketId };
 }

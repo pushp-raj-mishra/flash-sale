@@ -14,7 +14,7 @@ const worker = new Worker(
     const client = await pool.connect();
     try {
       await client.query(`BEGIN`);
-      const { orderId, ticketId } = await reserveTicketAndCreateOrder(
+      const { orderId } = await reserveTicketAndCreateOrder(
         eventId,
         userId,
         client,
@@ -23,7 +23,6 @@ const worker = new Worker(
         "check-expiration",
         {
           orderId: orderId,
-          ticketId: ticketId,
           eventId: eventId,
         },
         {

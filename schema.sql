@@ -25,22 +25,26 @@ CREATE TABLE events (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    buyer_id INTEGER NOT NULL REFERENCES users(id),
+    event_id INTEGER NOT NULL REFERENCES events(id),
+    amount DECIMAL(10,2),
+    quantity INTEGER NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE tickets (
     id SERIAL PRIMARY KEY,
     event_id INTEGER NOT NULL REFERENCES events(id),
     buyer_id INTEGER REFERENCES users(id),
     is_available BOOLEAN DEFAULT TRUE,
+    order_id INTEGER REFERENCES orders(id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE orders (
-    id SERIAL PRIMARY KEY,
-    ticket_id INTEGER NOT NULL REFERENCES tickets(id),
-    buyer_id INTEGER NOT NULL REFERENCES users(id),
-    amount DECIMAL(10,2) NOT NULL DEFAULT 0,
-    status VARCHAR(20) DEFAULT 'pending',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+
 
 CREATE TABLE idempotency_keys (
     key_value VARCHAR(255) PRIMARY KEY,
@@ -48,10 +52,3 @@ CREATE TABLE idempotency_keys (
     action_type VARCHAR(50) NOT NULL DEFAULT 'payment',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
-INSERT INTO users(username, password_hash, role)
-VALUES ('seller_1', '$2b$10$wT.f/VqZ4I6aMwQzO55EueU68qXqT44I4G6T8ZJ1oXQ6I5hO4V.W6', 'seller');
-
-
-INSERT INTO events (seller_id, name, description, price, total_tickets, start_time) 
-VALUES (1, 'Arijit Singh', 'VIP Early Bird Tickets', 1499.50, 50, NOW() + INTERVAL '1 day');

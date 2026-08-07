@@ -1,0 +1,26 @@
+info:
+  name: Pay
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:3000/pay
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: abc123
+  body:
+    type: json
+    data: |-
+      {
+          "orderId":1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

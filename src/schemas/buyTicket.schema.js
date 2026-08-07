@@ -28,7 +28,5 @@ export const buyTicket = {
       .int("quantity must be an integer")
       .min(1, "minimum quantity should be 1")
       .max(5, "maximum quantity must not exceed 5"),
-
-    ticketTypeId: z.string().optional(),
   }),
 };

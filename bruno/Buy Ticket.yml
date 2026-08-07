@@ -1,0 +1,26 @@
+info:
+  name: Buy Ticket
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/buy-ticket
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+          "userId":2,
+          "eventId":1,
+          "quantity":1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
