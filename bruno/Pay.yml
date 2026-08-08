@@ -9,13 +9,13 @@ http:
   headers:
     - name: Content-Type
       value: application/json
-    - name: Idempotency-Key
-      value: abc123
+    - name: idempotency-key
+      value: test-key-001
   body:
     type: json
     data: |-
       {
-          "orderId":1
+          "orderId": 1
       }
   auth: inherit
 

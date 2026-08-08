@@ -1,13 +1,12 @@
 import { Queue } from "bullmq";
-import { config } from "../config/env.js";
+import { rd_client } from "../config/redis.js";
 
-const connection = {
-  host: config.redis.host,
-  port: config.redis.port,
-};
+const ticketQueue = new Queue("ticket-orders", {
+  connection: rd_client,
+});
 
-const ticketQueue = new Queue("ticket-orders", { connection });
-
-const expirationQueue = new Queue("expiration-orders", { connection });
+const expirationQueue = new Queue("expiration-orders", {
+  connection: rd_client,
+});
 
 export { ticketQueue, expirationQueue };

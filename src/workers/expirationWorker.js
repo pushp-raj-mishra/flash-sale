@@ -1,9 +1,8 @@
 import { Worker } from "bullmq";
 import pool from "../config/db.js";
-import { config } from "../config/env.js";
 import { rd_client } from "../config/redis.js";
 
-const redisClient = await rd_client.connect();
+const redisClient = rd_client;
 
 const worker = new Worker(
   "expiration-orders",
@@ -25,7 +24,7 @@ const worker = new Worker(
       );
 
       if (result.rows.length > 0 && result.rows[0].status !== "paid") {
-        console.log(`rolling back order: ${orderId}`);
+        console.log(`Rolling back order: ${orderId}`);
 
         await dbClient.query(
           `
@@ -45,9 +44,9 @@ const worker = new Worker(
           `,
           [orderId],
         );
-
+        //add the expired amount of tickets back to redis
         if (releasedTickets.rowCount > 0) {
-          await redisClient.incrBy(
+          await redisClient.incrby(
             `event:${eventId}:available_tickets`,
             releasedTickets.rowCount,
           );
@@ -63,9 +62,7 @@ const worker = new Worker(
       dbClient.release();
     }
   },
-  {
-    connection: { host: config.redis.host, port: config.redis.port },
-  },
+  { connection: redisClient },
 );
 
 worker.on("failed", (job, err) => {

@@ -30,9 +30,7 @@ export async function buildApp() {
     secret: process.env.JWT_SECRET,
   });
 
-  const redisClient = await rd_client.connect();
-
-  app.decorate("redis", redisClient);
+  app.decorate("redis", rd_client);
   app.decorate("db", pool);
 
   app.post("/buy-ticket", { schema: buyTicket }, async (request) => {

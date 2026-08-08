@@ -1,24 +1,26 @@
 import { Worker } from "bullmq";
 import pool from "../config/db.js";
-import { config } from "../config/env.js";
 import { expirationQueue } from "../infra/queue.js";
 import { reserveTicketAndCreateOrder } from "../repositories/ticketRepo.js";
+import { rd_client } from "../config/redis.js";
 
 const worker = new Worker(
   "ticket-orders",
   async (job) => {
-    const userId = job.data.userId;
-    const eventId = job.data.eventId;
+    const { userId, eventId, quantity } = job.data;
 
-    console.log(`Processing order for user ${userId}`);
+    console.log(`Processing order for user ${userId}, quantity: ${quantity}`);
     const client = await pool.connect();
+
     try {
       await client.query(`BEGIN`);
       const { orderId } = await reserveTicketAndCreateOrder(
         eventId,
         userId,
+        quantity,
         client,
       );
+
       await expirationQueue.add(
         "check-expiration",
         {
@@ -34,22 +36,23 @@ const worker = new Worker(
           },
         },
       );
+
       await client.query(`COMMIT`);
       console.log("ORDER COMPLETED SUCCESSFULLY...");
     } catch (error) {
-      console.log(error);
+      console.error(error);
       await client.query(`ROLLBACK`);
       throw error;
     } finally {
       client.release();
     }
   },
-  { connection: { host: config.redis.host, port: config.redis.port } },
+  { connection: rd_client },
 );
 
 worker.on("failed", (job, err) => {
-  console.error(`DLQ Alert JOB: ${job.id} failed`);
+  console.error(`🚨 [DLQ Alert] JOB: ${job.id} failed`);
   console.error(
-    `user: ${job.data.userId} lost their spot. Error: ${err.message}`,
+    `User: ${job.data.userId} lost their spot. Error: ${err.message}`,
   );
 });

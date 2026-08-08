@@ -15,10 +15,9 @@ export async function processPayment(
   const isProcessed = await redisClient.set(
     `idempotency:${idempotencyKey}`,
     "processing",
-    {
-      NX: true,
-      EX: 86400,
-    },
+    "EX",
+    86400,
+    "NX",
   );
   if (!isProcessed) {
     return {
@@ -34,9 +33,7 @@ export async function processPayment(
       throw new Error("Your cart expired");
     }
     await dbClient.query("COMMIT");
-    await redisClient.set(`idempotency:${idempotencyKey}`, "done", {
-      KEEPTTL: true,
-    });
+    await redisClient.set(`idempotency:${idempotencyKey}`, "done", "KEEPTTL");
 
     return { success: true, message: "payment successful" };
   } catch (error) {

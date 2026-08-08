@@ -13,9 +13,9 @@ http:
     type: json
     data: |-
       {
-          "userId":2,
-          "eventId":1,
-          "quantity":1
+          "userId": 2,
+          "eventId": 1,
+          "quantity": 3
       }
   auth: inherit
 
