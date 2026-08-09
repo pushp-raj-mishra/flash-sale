@@ -1,12 +1,12 @@
 INSERT INTO users(username,password_hash,role)
 VALUES
-('seller_1','$2b$10$wT.f/VqZ4I6aMwQzO55EueU68qXqT44I4G6T8ZJ1oXQ6I5hO4V.W6','seller'),
+('seller_1','$2a$12$PaocKc6gyuHh1Cj2dNFW8e4dTsdkbr1WzOXxaSsg70GAn4s3Mx.Zq','seller'),
 
-('buyer_1','$2b$10$wT.f/VqZ4I6aMwQzO55EueU68qXqT44I4G6T8ZJ1oXQ6I5hO4V.W6','buyer'),
+('buyer_1','$2a$12$PaocKc6gyuHh1Cj2dNFW8e4dTsdkbr1WzOXxaSsg70GAn4s3Mx.Zq','buyer'),
 
-('buyer_2','$2b$10$wT.f/VqZ4I6aMwQzO55EueU68qXqT44I4G6T8ZJ1oXQ6I5hO4V.W6','buyer'),
+('buyer_2','$2a$12$PaocKc6gyuHh1Cj2dNFW8e4dTsdkbr1WzOXxaSsg70GAn4s3Mx.Zq','buyer'),
 
-('buyer_3','$2b$10$wT.f/VqZ4I6aMwQzO55EueU68qXqT44I4G6T8ZJ1oXQ6I5hO4V.W6','buyer');
+('buyer_3','$2a$12$PaocKc6gyuHh1Cj2dNFW8e4dTsdkbr1WzOXxaSsg70GAn4s3Mx.Zq','buyer');
 
 
 INSERT INTO events

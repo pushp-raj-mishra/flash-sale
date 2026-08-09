@@ -1,24 +1,25 @@
-import pool from "../config/db.js";
+import bcrypt from "bcrypt";
 
-export async function createUser(username, passwordHash) {
-  const result = await pool.query(
+export async function verifyUserLogin(username, password, dbClient) {
+  const result = await dbClient.query(
     `
-        INSERT INTO users
-        (username, password_hash, role)
-        VALUES ($1, $2, 'buyer')
-        RETURNING *`,
-    [username, passwordHash],
-  );
-  return result.rows[0];
-}
-
-export async function getUserByUsername(username) {
-  const result = await pool.query(
-    `
-        SELECT *
-        FROM users
-        WHERE username = $1`,
+    SELECT id, username, password_hash, role
+    FROM users
+    WHERE username = $1`,
     [username],
   );
-  return result.rows[0];
+  if (result.rows.length === 0) {
+    return null;
+  }
+  const user = result.rows[0];
+  const isValidPassword = await bcrypt.compare(password, user.password_hash);
+
+  if (!isValidPassword) {
+    return null;
+  }
+  return {
+    id: user.id,
+    username: user.username,
+    role: user.role,
+  };
 }
